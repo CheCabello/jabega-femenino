@@ -671,7 +671,7 @@ function renderRemeros(r) {
       </div>
     </div>`;
   }).join('');
-  document.getElementById('panel-remeras').innerHTML = `<div class="rower-grid">${cards}</div>`;
+  document.getElementById('panel-remeros').innerHTML = `<div class="rower-grid">${cards}</div>`;
 }
 
 // ── MEJORAS ──────────────────────────────────────────
@@ -920,9 +920,7 @@ document.getElementById('panel-historico').innerHTML=`
     <div id="hitos-list"></div>
   </div>`;
 
-// Fix panel id
-document.getElementById('panel-remeros').id='panel-remeras-wrapper';
-document.getElementById('panel-remeras-wrapper').id='panel-remeros';
+// panel id is correct
 
 // ── INIT ──────────────────────────────────────────────
 function showPanel(name,btn){
