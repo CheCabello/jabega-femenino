@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jábega · Análisis de Regatas Femenino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:#a0344a; --rose-mid:#c04060; --rose-light:#e06880;
+  --rose-pale:#faeef1; --rose-pale2:#f5dde3;
+  --teal:#1a7a6a; --teal-light:#e6f5f2;
+  --gold:#c89a2e; --gold-light:#e8b84b;
+  --purple:#7b52a8; --purple-bg:#f3eeff;
+  --amber:#b07010; --amber-bg:#faeeda;
+  --bg:#fdf5f7; --bg2:#f5e8ec; --white:#ffffff;
+  --text:#2a1a20; --text2:#5a3a45; --text3:#a08090;
+  --border:rgba(160,52,74,0.13); --radius:14px;
+  --shadow:0 2px 16px rgba(160,52,74,0.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body::before{content:'';display:block;height:5px;background:linear-gradient(90deg,var(--rose),var(--rose-light),var(--gold-light))}
+.app{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+
+/* HEADER */
+header{padding:28px 0 20px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.club-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--rose-mid);text-transform:uppercase;margin-bottom:6px}
+h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(22px,4vw,36px);color:var(--text);line-height:1.1;letter-spacing:-.02em}
+h1 span{color:var(--rose)}
+.header-meta{font-size:12px;color:var(--text2);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
+.header-meta b{color:var(--text);font-weight:500}
+.badge{background:linear-gradient(135deg,var(--rose),var(--rose-light));color:white;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;padding:7px 18px;border-radius:100px;letter-spacing:.04em;box-shadow:0 4px 14px rgba(160,52,74,0.35);white-space:nowrap;align-self:flex-start}
+
+/* RACE SELECTOR */
+.race-selector{display:flex;gap:8px;flex-wrap:wrap}
+.race-btn{padding:8px 18px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s}
+.race-btn:hover{border-color:var(--rose);color:var(--rose)}
+.race-btn.active{background:var(--rose);color:white;border-color:var(--rose);box-shadow:0 2px 10px rgba(160,52,74,0.25)}
+.race-btn .race-btn-date{font-size:10px;font-family:'DM Mono',monospace;opacity:.7;display:block;margin-top:1px}
+
+/* ALERT BANNER */
+.alert-banner{background:#fff3cd;border:1px solid #ffc107;border-left:4px solid #e8a020;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#664d03;display:none}
+.alert-banner.show{display:flex;gap:10px;align-items:flex-start}
+.alert-icon{font-size:18px;flex-shrink:0}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:22px;width:fit-content;flex-wrap:wrap}
+.tab-btn{padding:7px 16px;border-radius:8px;border:none;background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap}
+.tab-btn:hover{color:var(--rose)}
+.tab-btn.active{background:var(--white);color:var(--rose);box-shadow:0 1px 6px rgba(160,52,74,0.12)}
+
+/* PANELS */
+.panel{display:none;animation:fadeUp .25s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);padding:22px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.sec-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.mb16{margin-bottom:16px}.mt16{margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:18px}
+.stat-card{background:var(--rose-pale);border:1px solid rgba(160,52,74,0.1);border-radius:10px;padding:14px 16px}
+.stat-card.accent{background:var(--rose)}
+.stat-card.accent .stat-lbl,.stat-card.accent .stat-unit{color:rgba(255,255,255,0.65)}
+.stat-card.accent .stat-val{color:white}
+.stat-card.gold-c{background:linear-gradient(135deg,#7a5a10,#b88a28)}
+.stat-card.gold-c .stat-lbl,.stat-card.gold-c .stat-unit,.stat-card.gold-c .stat-val{color:white}
+.stat-card.warn{background:#fff3cd;border-color:#ffc107}
+.stat-lbl{font-size:11px;color:var(--text3);margin-bottom:3px}
+.stat-val{font-family:'Syne',sans-serif;font-weight:700;font-size:24px;color:var(--rose);line-height:1}
+.stat-unit{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* PHASE BAR */
+.phase-bar{display:flex;height:42px;border-radius:9px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 8px rgba(0,0,0,0.07)}
+.ph{display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;font-weight:600;color:rgba(255,255,255,0.95);cursor:default;gap:1px}
+.ph-sub{font-size:9px;opacity:.7;font-weight:400}
+.ph-ida{background:#a0344a}.ph-dev{background:#1D9E75}.ph-ciab{background:#7b52a8}.ph-reac{background:#0f7a8a}.ph-sprint{background:#c04060}
+.phase-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text2)}
+.phase-legend span{display:flex;align-items:center;gap:5px}
+.pl-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* CHART */
+.chart-area{background:var(--rose-pale);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
+
+/* CIABOGA */
+.ciab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.ciab-metric{background:linear-gradient(135deg,#f3eeff,#ece4ff);border:1px solid rgba(123,82,168,0.2);border-radius:10px;padding:14px 16px}
+.ciab-metric .stat-lbl{color:#7b52a8}.ciab-metric .stat-val{color:#5a3a88;font-size:20px}.ciab-metric .stat-unit{color:rgba(91,58,136,0.6)}
+.ciab-step{display:flex;gap:14px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--border)}
+.ciab-step:last-child{border-bottom:none}
+.ciab-time{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:#7b52a8;width:40px;flex-shrink:0;padding-top:2px}
+.ciab-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ciab-text{font-size:12.5px;color:var(--text2);line-height:1.55}
+.ciab-text b{color:var(--text);font-weight:500}
+
+/* ROWERS */
+.rower-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.rower-card{background:var(--white);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+.rower-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(160,52,74,0.12)}
+.rower-card.incident{border-color:#ffc107;box-shadow:0 2px 12px rgba(255,193,7,0.25)}
+.rower-header{padding:13px 16px 11px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
+.rower-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:white;flex-shrink:0}
+.av-babor{background:linear-gradient(135deg,#a0344a,#e06880)}
+.av-estribor{background:linear-gradient(135deg,#1a7a6a,#3bb87a)}
+.av-patron{background:linear-gradient(135deg,#7a5a10,#c89a2e)}
+.rower-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.rower-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.band-badge{margin-left:auto;font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.06em;padding:3px 8px;border-radius:20px;font-weight:500}
+.bb-babor{background:#faeef1;color:#a0344a}
+.bb-estribor{background:#e6f5f2;color:#1a7a6a}
+.bb-patron{background:#faeeda;color:#854f0b}
+.bb-incidente{background:#fff3cd;color:#664d03}
+.rower-body{padding:13px 16px 16px}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.score-label{font-size:11.5px;color:var(--text2);width:88px;flex-shrink:0}
+.score-bg{flex:1;height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.fg{background:linear-gradient(90deg,#1D8A5E,#5DCAA5)}
+.fa{background:linear-gradient(90deg,#BA7517,#EF9F27)}
+.fr{background:linear-gradient(90deg,#993C1D,#D85A30)}
+.fb{background:linear-gradient(90deg,#a0344a,#e06880)}
+.fp{background:linear-gradient(90deg,#6b3a9a,#a06ed4)}
+.score-pct{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);width:28px;text-align:right}
+.phase-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.chip{font-size:10px;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace}
+.chip-g{background:#E1F5EE;color:#0F6E56}
+.chip-a{background:#FAEEDA;color:#854F0B}
+.chip-r{background:#FAECE7;color:#993C1D}
+.chip-p{background:#f0eaff;color:#6b3a9a}
+.chip-w{background:#fff3cd;color:#664d03}
+.note-box{margin-top:11px;padding:9px 11px;background:var(--rose-pale);border-radius:8px;border-left:3px solid var(--rose)}
+.note-ttl{font-size:10px;font-weight:500;color:var(--rose);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.note-txt{font-size:12px;color:var(--text2);line-height:1.6}
+.priority-box{margin-top:7px;padding:9px 11px;background:#f3eeff;border-radius:8px;border-left:3px solid #7b52a8}
+.priority-box .note-ttl{color:#7b52a8}
+.incident-box{margin-top:7px;padding:9px 11px;background:#fff3cd;border-radius:8px;border-left:3px solid #e8a020}
+.incident-box .note-ttl{color:#e8a020}
+
+/* EVOL badge */
+.evol-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:10px;font-family:'DM Mono',monospace;margin-top:6px}
+.evol-up{background:#e1f5ee;color:#0f6e56}
+.evol-down{background:#faece7;color:#993c1d}
+.evol-same{background:var(--rose-pale);color:var(--rose)}
+.evol-new{background:#faeeda;color:#854f0b}
+.evol-inc{background:#fff3cd;color:#664d03}
+
+/* MEJORAS */
+.mej-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:18px}
+.mej-card{background:var(--white);border-radius:var(--radius);padding:17px 19px;border:1px solid var(--border);border-left:4px solid;box-shadow:var(--shadow)}
+.mej-card.pos{border-left-color:#1D8A5E}
+.mej-card.neg{border-left-color:#D85A30}
+.mej-card.tip{border-left-color:var(--rose)}
+.mej-card.cib{border-left-color:#7b52a8}
+.mej-card.inc{border-left-color:#e8a020}
+.mej-icon{font-size:19px;margin-bottom:7px}
+.mej-ttl{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:6px}
+.mej-txt{font-size:12.5px;color:var(--text2);line-height:1.65}
+
+/* HISTÓRICO */
+.hist-card{background:var(--white);border-radius:var(--radius);padding:22px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:16px}
+.week-row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--border);border-radius:8px;transition:background .15s}
+.week-row:last-child{border-bottom:none}
+.week-row:hover{background:var(--rose-pale)}
+.week-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);width:50px}
+.week-date{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.week-pos{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.pos-1{color:#c89a2e}.pos-2{color:#888}.pos-3{color:#a0344a}.pos-other{color:var(--rose)}
+.week-cad{font-family:'DM Mono',monospace;font-size:11px;background:var(--rose-pale);padding:3px 9px;border-radius:20px;color:var(--rose)}
+.week-trend{font-size:13px}
+.msel{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--white);color:var(--text2);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s}
+.msel:hover{border-color:var(--rose);color:var(--rose)}
+.msel.active{background:var(--rose);color:white;border-color:var(--rose)}
+.hito-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.hito-row:last-child{border-bottom:none}
+.hito-icon{font-size:15px;flex-shrink:0}
+.hito-label{flex:1;color:var(--text2)}
+.hito-vals{font-family:'DM Mono',monospace;font-size:12px;display:flex;gap:8px;align-items:center}
+.hito-ok{color:#1d8a5e;font-weight:500}
+.hito-nog{color:#b07010;font-weight:500}
+.hito-badge{font-size:10px;padding:2px 7px;border-radius:10px}
+.badge-ok{background:#e1f5ee;color:#0f6e56}
+.badge-prog{background:#faeeda;color:#854f0b}
+
+@media(max-width:560px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .ph .ph-sub{display:none}
+  .ph{font-size:10px}
+  .nav-tabs{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="club-lbl">🚣‍♀️ Jábega La Araña A · Málaga · Veterano Femenino</div>
+      <h1>Análisis de <span>Regatas</span><br>Temporada 2026</h1>
+      <div class="header-meta">
+        <span>Equipo: <b>La Araña A</b></span>
+        <span>Regatas: <b>2</b></span>
+        <span>Patrón: <b>Benjamín</b></span>
+      </div>
+    </div>
+    <div class="badge" id="hdr-badge">🌊 Temporada 2026</div>
+  </div>
+  <div class="race-selector" id="race-selector"></div>
+</header>
+
+<div class="alert-banner" id="alert-banner">
+  <span class="alert-icon">⚠️</span>
+  <span id="alert-text"></span>
+</div>
+
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="showPanel('resumen',this)">Resumen</button>
+  <button class="tab-btn" onclick="showPanel('cadencia',this)">Cadencia</button>
+  <button class="tab-btn" onclick="showPanel('ciaboga',this)">Ciaboga</button>
+  <button class="tab-btn" onclick="showPanel('remeros',this)">Remeras</button>
+  <button class="tab-btn" onclick="showPanel('mejoras',this)">Plan</button>
+  <button class="tab-btn" onclick="showPanel('historico',this)">Histórico</button>
+</nav>
+
+<div id="panel-resumen"   class="panel active"></div>
+<div id="panel-cadencia"  class="panel"></div>
+<div id="panel-ciaboga"   class="panel"></div>
+<div id="panel-remeros"   class="panel"></div>
+<div id="panel-mejoras"   class="panel"></div>
+<div id="panel-historico" class="panel"></div>
+
+</div>
+<script>
+// ═══════════════════════════════════════════════════
+// DATOS
+// ═══════════════════════════════════════════════════
+const RACES = [
+  {
+    week:1, date:'30 Mayo 2026', nombre:'Regata de Pedregalejo',
+    pos:2, serie:'Serie 1', totalSerie:4, posGeneral:11, totalGeneral:14,
+    tiempoOficial:'4:21.82', tiempoCompensado:'4:27.82', handicap:6,
+    incidente:null,
+    distancia:700, tiempoReal:'4:28',
+    cadMedia:24, cadMax:28, cadSprint:26,
+    ciabogaDur:25, reaceleracion:30,
+    tumbaIda:22, tumbaSprint:14, velPalada:6.5,
+    notes:'Regata limpia con 7 remeras. Ciaboga correcta. Reaceleración mejorable. Tumba general baja.',
+    fases:[
+      {nombre:'Ida',       t:'0:03', cad:28, tumba:22, vel:6.8, col:'#a0344a', flex:13},
+      {nombre:'Desarrollo',t:'0:33', cad:24, tumba:20, vel:6.5, col:'#1D9E75', flex:26},
+      {nombre:'Ciaboga',   t:'2:15', cad:null,tumba:null,vel:null,col:'#7b52a8',flex:14},
+      {nombre:'Reac.',     t:'2:40', cad:21, tumba:16, vel:6.1, col:'#0f7a8a', flex:15},
+      {nombre:'Sprint',    t:'3:10', cad:26, tumba:14, vel:6.2, col:'#c04060', flex:32},
+    ],
+    ciabogaSteps:[
+      {t:'2:15',col:'#a0344a',txt:'<b>Aproximación a la boya</b> — Boya roja en cuadro. Benjamín carga la espailla con tiempo. Cadencia de crucero ~24 pal/min.'},
+      {t:'2:20',col:'#7b52a8',txt:'<b>Inicio del giro</b> — La boya queda a babor. Estribor reduce potencia. Benjamín gira con decisión.'},
+      {t:'2:28',col:'#7b52a8',txt:'<b>Giro en curso</b> — Boya pegada al costado. Paladas asimétricas. Barca en el punto de máxima curvatura.'},
+      {t:'2:38',col:'#7b52a8',txt:'<b>Virada completada</b> — Proa apunta a la playa. Reordenamiento correcto. Benjamín inicia corrección de rumbo.'},
+      {t:'2:40',col:'#0f7a8a',txt:'<b>Reaceleración</b> — Cadencia baja a ~21 pal/min. El equipo tarda ~30 s en recuperar el ritmo de crucero.'},
+      {t:'3:10',col:'#c04060',txt:'<b>Sprint</b> — Benjamín se incorpora activamente a remar. Cadencia sube a ~26 pal/min.'},
+    ],
+    alineacion:[
+      {id:'marieu',   nombre:'MariEu',     pos:'B1 · Pacha', banda:'babor',   avatar:'ME'},
+      {id:'mabel',    nombre:'Mabel',       pos:'B2',         banda:'babor',   avatar:'MB'},
+      {id:'patriciac',nombre:'Patricia C.', pos:'B3',         banda:'babor',   avatar:'PC'},
+      {id:'moni',     nombre:'Moni',        pos:'B4',         banda:'babor',   avatar:'MO'},
+      {id:'magui',    nombre:'Magüi',       pos:'E1 · Marca', banda:'estribor',avatar:'MG'},
+      {id:'marina',   nombre:'Marina',      pos:'E2',         banda:'estribor',avatar:'MR'},
+      {id:'natalia',  nombre:'Natalia',     pos:'E3',         banda:'estribor',avatar:'NT'},
+      {id:'benjamin', nombre:'Benjamín',    pos:'Patrón',     banda:'patron',  avatar:'BJ'},
+    ],
+    remeros:{
+      marieu:   {scores:[{l:'Técnica',p:80,c:'fg'},{l:'Ritmo',p:84,c:'fg'},{l:'Resistencia',p:75,c:'fg'},{l:'Tumba',p:62,c:'fa'},{l:'Ciaboga',p:78,c:'fg'}],
+                 phases:['chip-g','chip-g','chip-p','chip-a','chip-g'],
+                 notes:'Marca el ritmo con firmeza. Buena lectura de las fases de carrera. La tumba es el punto a mejorar — no alcanza los 25° en ninguna fase.',
+                 priority:'Trabajo de extensión hacia proa y tumba controlada. Series técnicas con feedback visual.'},
+      mabel:    {scores:[{l:'Técnica',p:76,c:'fg'},{l:'Sincronía',p:80,c:'fg'},{l:'Resistencia',p:72,c:'fa'},{l:'Tumba',p:60,c:'fa'},{l:'Ciaboga',p:74,c:'fa'}],
+                 phases:['chip-g','chip-g','chip-a','chip-a','chip-a'],
+                 notes:'Buena sincronía con la pacha. La resistencia cae en la segunda mitad y la tumba se reduce notablemente en el sprint.',
+                 priority:'Fuerza-resistencia aeróbica. Series de 4 min manteniendo la tumba en los últimos 90 s.'},
+      patriciac:{scores:[{l:'Técnica',p:74,c:'fa'},{l:'Sincronía',p:72,c:'fa'},{l:'Resistencia',p:70,c:'fa'},{l:'Tumba',p:58,c:'fa'},{l:'Ciaboga',p:68,c:'fa'}],
+                 phases:['chip-g','chip-a','chip-a','chip-a','chip-a'],
+                 notes:'Técnica aceptable en la primera mitad. Post-ciaboga pierde sincronía y la tumba desaparece. Es la posición que más acusa la fatiga.',
+                 priority:'Entrenamiento específico de resistencia. Priorizar calidad técnica sobre velocidad en sesiones largas.'},
+      moni:     {scores:[{l:'Técnica',p:72,c:'fa'},{l:'Sincronía',p:70,c:'fa'},{l:'Resistencia',p:68,c:'fa'},{l:'Tumba',p:55,c:'fr'},{l:'Ciaboga',p:66,c:'fa'}],
+                 phases:['chip-g','chip-a','chip-a','chip-r','chip-a'],
+                 notes:'La posición de proa dificulta el seguimiento visual desde la cámara. Aparenta ser la que más fatiga acumula en la segunda mitad. Tumba muy baja.',
+                 priority:'Trabajo de fuerza fuera del agua. Sesiones de ergo con énfasis en la posición de recobro.'},
+      magui:    {scores:[{l:'Técnica',p:78,c:'fg'},{l:'Reacción',p:72,c:'fa'},{l:'Resistencia',p:74,c:'fa'},{l:'Tumba',p:62,c:'fa'},{l:'Ciaboga',p:70,c:'fa'}],
+                 phases:['chip-g','chip-g','chip-a','chip-a','chip-a'],
+                 notes:'Como marca sigue bien a la pacha en condiciones estables. En los cambios de ritmo y post-ciaboga retarda ~0.4 s la entrada.',
+                 priority:'Sesiones dúo MariEu–Magüi para reducir el retardo en transiciones a <0.2 s.'},
+      marina:   {scores:[{l:'Técnica',p:75,c:'fg'},{l:'Sincronía',p:74,c:'fa'},{l:'Resistencia',p:73,c:'fa'},{l:'Tumba',p:60,c:'fa'},{l:'Ciaboga',p:72,c:'fa'}],
+                 phases:['chip-g','chip-g','chip-a','chip-a','chip-a'],
+                 notes:'Nivel consistente y equilibrado. No destaca especialmente en ningún aspecto negativo. La tumba es mejorable en toda la regata.',
+                 priority:'Trabajo global de técnica. Buen perfil para ejercicios de referencia de tumba para el resto del equipo.'},
+      natalia:  {scores:[{l:'Técnica',p:70,c:'fa'},{l:'Sincronía',p:68,c:'fa'},{l:'Resistencia',p:66,c:'fa'},{l:'Tumba',p:52,c:'fr'},{l:'Ciaboga',p:64,c:'fa'}],
+                 phases:['chip-g','chip-a','chip-a','chip-r','chip-a'],
+                 notes:'Posición de proa estribor con visibilidad parcial. Los fotogramas muestran reducción clara de la amplitud de palada en la segunda mitad.',
+                 priority:'Amplitud de palada y tumba. Grabación lateral para detectar el punto exacto de pérdida de posición.'},
+      benjamin: {scores:[{l:'Gobierno',p:88,c:'fg'},{l:'Ciaboga',p:82,c:'fg'},{l:'Sprint',p:85,c:'fg'},{l:'Comunicación',p:70,c:'fa'},{l:'Rumbo',p:90,c:'fg'}],
+                 phases:['chip-g','chip-g','chip-p','chip-g','chip-g'],
+                 notes:'Rumbo muy limpio, pocas correcciones de espailla. A diferencia del masculino, Benjamín rema activamente durante toda la carrera, no solo en el sprint.',
+                 priority:'Establecer protocolo verbal pre-ciaboga y señal clara de sprint. Evaluar si remar en desarrollo también o reservar más para el sprint.'},
+    },
+    mejoras:[
+      {tipo:'pos',icon:'✅',ttl:'Rumbo impecable',txt:'Benjamín mantiene la barca recta con mínimas correcciones durante toda la regata.'},
+      {tipo:'pos',icon:'✅',ttl:'Ciaboga limpia',txt:'25 s con boya bien bordeada y sin correcciones adicionales post-giro.'},
+      {tipo:'pos',icon:'✅',ttl:'Benjamín rema todo el recorrido',txt:'Potencia adicional constante desde la popa durante toda la carrera.'},
+      {tipo:'neg',icon:'📐',ttl:'P1: Tumba general baja',txt:'22° en la ida, 14° en el sprint. Es el margen de mejora más importante del equipo. Objetivo: 28° en ida, 20° en sprint.'},
+      {tipo:'neg',icon:'🔄',ttl:'P2: Reaceleración post-ciaboga',txt:'30 s para recuperar el crucero. Objetivo <20 s. Entrenar la ciaboga como fase específica.'},
+      {tipo:'neg',icon:'🔄',ttl:'P3: Retardo de Magüi en transiciones',txt:'~0.4 s de retardo respecto a la pacha. Sesiones dúo MariEu–Magüi.'},
+      {tipo:'tip',icon:'💬',ttl:'Señal verbal de sprint',txt:'La transición al sprint es silenciosa. Una señal clara de Benjamín sincronizaría mejor el equipo.'},
+    ],
+  },
+  {
+    week:2, date:'6 Junio 2026', nombre:'Regata de Huelin',
+    pos:3, serie:'Serie 1', totalSerie:4, posGeneral:13, totalGeneral:14,
+    tiempoOficial:'4:31.24', tiempoCompensado:'4:37.24', handicap:6,
+    incidente:{remera:'E.Patri (E3)', momento:'~0:15 salida', descripcion:'Remo roto casi en la salida. Compite con el trozo restante hasta que deja de remar. Toda la regata con 6 remeras efectivas.'},
+    distancia:680, tiempoReal:'4:31',
+    cadMedia:23, cadMax:27, cadSprint:25,
+    ciabogaDur:25, reaceleracion:28,
+    tumbaIda:20, tumbaSprint:13, velPalada:6.3,
+    notes:'Remo roto de E.Patri (E3) desde el minuto 0. Regata completada con 6 remeras. Resultado muy meritorio en estas condiciones.',
+    fases:[
+      {nombre:'Ida',       t:'0:13', cad:27, tumba:20, vel:6.5, col:'#a0344a', flex:13},
+      {nombre:'Desarrollo',t:'0:43', cad:23, tumba:18, vel:6.3, col:'#1D9E75', flex:25},
+      {nombre:'Ciaboga',   t:'2:20', cad:null,tumba:null,vel:null,col:'#7b52a8',flex:14},
+      {nombre:'Reac.',     t:'2:45', cad:20, tumba:14, vel:5.9, col:'#0f7a8a', flex:14},
+      {nombre:'Sprint',    t:'3:13', cad:25, tumba:13, vel:6.0, col:'#c04060', flex:34},
+    ],
+    ciabogaSteps:[
+      {t:'2:20',col:'#a0344a',txt:'<b>Aproximación a la boya</b> — Con 6 remeras efectivas desde el inicio. Cadencia ~23 pal/min, ligeramente inferior a Pedregalejo.'},
+      {t:'2:25',col:'#7b52a8',txt:'<b>Inicio del giro</b> — Benjamín ejecuta la virada. Con solo 2 remos activos en estribor, el giro requiere más corrección de espailla.'},
+      {t:'2:33',col:'#7b52a8',txt:'<b>Giro completado</b> — Radio similar a Pedregalejo (~25 s). Buen trabajo de Benjamín compensando el desequilibrio de fuerzas.'},
+      {t:'2:45',col:'#0f7a8a',txt:'<b>Reaceleración</b> — El equipo recupera el ritmo en ~28 s. Ligera mejora respecto a Pedregalejo a pesar del remo roto.'},
+      {t:'3:13',col:'#c04060',txt:'<b>Sprint</b> — Benjamín aumenta su aporte remando. El equipo da todo con los recursos disponibles. Llegada con buen ánimo visible.'},
+    ],
+    alineacion:[
+      {id:'marieu',   nombre:'MariEu',     pos:'B1 · Pacha', banda:'babor',   avatar:'ME', incidente:false},
+      {id:'monicam',  nombre:'Mónica M.',   pos:'B2',         banda:'babor',   avatar:'MM', incidente:false},
+      {id:'patriciac',nombre:'Patricia C.', pos:'B3',         banda:'babor',   avatar:'PC', incidente:false},
+      {id:'mariajesus',nombre:'María Jesús',pos:'B4',         banda:'babor',   avatar:'MJ', incidente:false},
+      {id:'magui',    nombre:'Magüi',       pos:'E1 · Marca', banda:'estribor',avatar:'MG', incidente:false},
+      {id:'marina',   nombre:'Marina',      pos:'E2',         banda:'estribor',avatar:'MR', incidente:false},
+      {id:'epatri',   nombre:'E.Patri',     pos:'E3 · ⚠️ Remo roto', banda:'estribor', avatar:'EP', incidente:true},
+      {id:'benjamin', nombre:'Benjamín',    pos:'Patrón',     banda:'patron',  avatar:'BJ', incidente:false},
+    ],
+    remeros:{
+      marieu:    {scores:[{l:'Técnica',p:82,c:'fg'},{l:'Ritmo',p:86,c:'fg'},{l:'Resistencia',p:78,c:'fg'},{l:'Tumba',p:60,c:'fa'},{l:'Liderazgo',p:88,c:'fg'}],
+                  phases:['chip-g','chip-g','chip-p','chip-a','chip-g'],
+                  notes:'Destaca el liderazgo ante la adversidad del remo roto. Mantiene la cadencia sin desestabilizarse. Ligera mejora en resistencia respecto a Pedregalejo.',
+                  priority:'Consolidar el liderazgo bajo presión. Trabajar la tumba para alcanzar 25° en la ida.',
+                  evol:{ref:'marieu',label:'vs Pedregalejo',tipo:'up'}},
+      monicam:   {scores:[{l:'Técnica',p:74,c:'fa'},{l:'Sincronía',p:76,c:'fg'},{l:'Resistencia',p:70,c:'fa'},{l:'Tumba',p:58,c:'fa'},{l:'Ciaboga',p:72,c:'fa'}],
+                  phases:['chip-g','chip-g','chip-a','chip-a','chip-a'],
+                  notes:'Primera regata en B2. Buena sincronía con MariEu. La segunda mitad acusa fatiga con reducción de amplitud. Afectada por el desequilibrio del remo roto.',
+                  priority:'Resistencia aeróbica para mantener el nivel en la segunda mitad.',
+                  evol:{ref:null,label:'Primera regata',tipo:'new'}},
+      patriciac: {scores:[{l:'Técnica',p:73,c:'fa'},{l:'Sincronía',p:71,c:'fa'},{l:'Resistencia',p:68,c:'fa'},{l:'Tumba',p:55,c:'fr'},{l:'Ciaboga',p:66,c:'fa'}],
+                  phases:['chip-g','chip-a','chip-a','chip-r','chip-a'],
+                  notes:'Nivel similar a Pedregalejo. El desequilibrio lateral por el remo roto en estribor afecta a la entrada del remo en B3. Sigue siendo el punto más débil en tumba.',
+                  priority:'Continuar programa de resistencia y trabajo técnico de tumba.',
+                  evol:{ref:'patriciac',label:'vs Pedregalejo (B3)',tipo:'same'}},
+      mariajesus:{scores:[{l:'Técnica',p:71,c:'fa'},{l:'Sincronía',p:70,c:'fa'},{l:'Resistencia',p:68,c:'fa'},{l:'Tumba',p:53,c:'fr'},{l:'Ciaboga',p:64,c:'fa'}],
+                  phases:['chip-g','chip-a','chip-a','chip-r','chip-a'],
+                  notes:'Primera regata. Posición de proa con visibilidad parcial. Nivel técnico aceptable en las circunstancias. La falta de un remo en estribor complica el mantenimiento del rumbo.',
+                  priority:'Trabajo de fuerza-resistencia. Grabación lateral para analizar la posición.',
+                  evol:{ref:null,label:'Primera regata',tipo:'new'}},
+      magui:     {scores:[{l:'Técnica',p:77,c:'fg'},{l:'Reacción',p:73,c:'fa'},{l:'Resistencia',p:72,c:'fa'},{l:'Tumba',p:60,c:'fa'},{l:'Adaptación',p:80,c:'fg'}],
+                  phases:['chip-g','chip-g','chip-a','chip-a','chip-g'],
+                  notes:'Mérito especial: con solo 2 remos activos en estribor tiene que compensar más fuerza lateral. Buena adaptación a la situación de emergencia.',
+                  priority:'Continuar sesiones dúo con MariEu. El retardo mejora ligeramente respecto a Pedregalejo.',
+                  evol:{ref:'magui',label:'vs Pedregalejo',tipo:'up'}},
+      marina:    {scores:[{l:'Técnica',p:74,c:'fa'},{l:'Sincronía',p:73,c:'fa'},{l:'Resistencia',p:72,c:'fa'},{l:'Tumba',p:58,c:'fa'},{l:'Adaptación',p:76,c:'fg'}],
+                  phases:['chip-g','chip-a','chip-a','chip-a','chip-a'],
+                  notes:'Nivel mantenido respecto a Pedregalejo a pesar de las circunstancias. Se adapta bien a la reducción de potencia en estribor.',
+                  priority:'Nivel estable. Trabajar la tumba como objetivo principal.',
+                  evol:{ref:'marina',label:'vs Pedregalejo',tipo:'same'}},
+      epatri:    {scores:[{l:'Actitud',p:95,c:'fg'},{l:'Gestión',p:88,c:'fg'},{l:'Impacto equipo',p:0,c:'fr'}],
+                  phases:['chip-w','chip-w','chip-w','chip-w','chip-w'],
+                  notes:'Remo roto a los ~15 s de la salida. Compite con el fragmento del remo el tiempo que puede y deja de remar cuando ya no es posible. El equipo completa la regata con 6 remeras. Su actitud ante la adversidad es ejemplar.',
+                  priority:'Sin puntos de mejora técnica asociados al incidente. Prioridad: tener siempre remos de repuesto disponibles.',
+                  incidente:true,
+                  evol:{ref:null,label:'Incidente de material',tipo:'inc'}},
+      benjamin:  {scores:[{l:'Gobierno',p:90,c:'fg'},{l:'Ciaboga',p:84,c:'fg'},{l:'Adaptación',p:92,c:'fg'},{l:'Comunicación',p:78,c:'fg'},{l:'Rumbo',p:88,c:'fg'}],
+                  phases:['chip-g','chip-g','chip-p','chip-g','chip-g'],
+                  notes:'Gestión excelente del incidente del remo roto: mantiene el rumbo a pesar del desequilibrio lateral de fuerzas. La ciaboga es técnicamente correcta compensando con 2 remos en estribor. Comunicación verbal claramente mejorada.',
+                  priority:'Protocolo de emergencia ante rotura de material. Consolidar la mejora en comunicación verbal.',
+                  evol:{ref:'benjamin',label:'vs Pedregalejo',tipo:'up'}},
+    },
+    mejoras:[
+      {tipo:'pos',icon:'🏅',ttl:'Resultado muy meritorio',txt:'3.ª con 6 remeras efectivas durante toda la carrera. En condiciones normales el resultado habría sido mejor.'},
+      {tipo:'pos',icon:'⚓',ttl:'Benjamín: gestión ejemplar del incidente',txt:'Mantiene el rumbo y la ciaboga a pesar del desequilibrio lateral. Comunicación verbal mejorada.'},
+      {tipo:'pos',icon:'💪',ttl:'MariEu: liderazgo bajo presión',txt:'La pacha no se desestabiliza ante el incidente y mantiene el ritmo del equipo.'},
+      {tipo:'inc',icon:'⚠️',ttl:'Incidente: remo roto E.Patri (E3)',txt:'Rotura a los ~15 s de salida. Toda la regata con 6 remeras. Las métricas de esta regata no son comparables directamente con Pedregalejo.'},
+      {tipo:'neg',icon:'📐',ttl:'P1: Tumba aún por debajo del objetivo',txt:'20° en ida, 13° en sprint. Con 6 remeras es lógico pero hay margen incluso en estas condiciones.'},
+      {tipo:'neg',icon:'🔄',ttl:'P2: Reaceleración post-ciaboga',txt:'28 s — ligera mejora respecto a Pedregalejo (30 s) a pesar del incidente. Objetivo <20 s.'},
+      {tipo:'tip',icon:'🔧',ttl:'Material: remos de repuesto',txt:'El incidente pone de manifiesto la necesidad de tener siempre al menos un remo de repuesto accesible en competición.'},
+    ],
+  },
+  // ← AÑADE AQUÍ LA SEMANA 3, 4…
+];
+
+// ═══════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════
+let currentRace = RACES.length - 1;
+
+// ═══════════════════════════════════════════════════
+// RACE SELECTOR
+// ═══════════════════════════════════════════════════
+function renderSelector() {
+  document.getElementById('race-selector').innerHTML = RACES.map((r,i) => `
+    <button class="race-btn ${i===currentRace?'active':''}" onclick="selectRace(${i})">
+      ${r.nombre}
+      <span class="race-btn-date">${r.date} · ${r.posGeneral}.ª/${r.totalGeneral} general</span>
+    </button>`).join('');
+}
+
+function selectRace(idx) {
+  currentRace = idx;
+  renderSelector();
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════
+function renderAll() {
+  const r = RACES[currentRace];
+  // Alert banner
+  const banner = document.getElementById('alert-banner');
+  if(r.incidente) {
+    banner.className = 'alert-banner show';
+    document.getElementById('alert-text').innerHTML =
+      `<b>Incidente en esta regata:</b> ${r.incidente.remera} — ${r.incidente.descripcion} Las métricas de cadencia y velocidad no son directamente comparables con regatas sin incidentes.`;
+  } else {
+    banner.className = 'alert-banner';
+  }
+  renderResumen(r);
+  renderCadencia(r);
+  renderCiaboga(r);
+  renderRemeros(r);
+  renderMejoras(r);
+}
+
+// ── RESUMEN ──────────────────────────────────────────
+function renderResumen(r) {
+  const incBadge = r.incidente ? `<span style="background:#fff3cd;color:#664d03;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px">⚠️ 6 remeras</span>` : '';
+  document.getElementById('panel-resumen').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="stat-lbl">Tiempo compensado</div><div class="stat-val">${r.tiempoCompensado}</div><div class="stat-unit">${r.nombre}${incBadge}</div></div>
+      <div class="stat-card"><div class="stat-lbl">Tiempo real</div><div class="stat-val">${r.tiempoReal}</div><div class="stat-unit">sin pre/post salida</div></div>
+      <div class="stat-card"><div class="stat-lbl">Pos. general</div><div class="stat-val">${r.posGeneral}.ª</div><div class="stat-unit">de ${r.totalGeneral} equipos</div></div>
+      <div class="stat-card"><div class="stat-lbl">Pos. en serie</div><div class="stat-val">${r.pos}.ª</div><div class="stat-unit">de ${r.totalSerie} · ${r.serie}</div></div>
+      <div class="stat-card"><div class="stat-lbl">Cadencia media</div><div class="stat-val">${r.cadMedia}</div><div class="stat-unit">pal/min</div></div>
+      <div class="stat-card"><div class="stat-lbl">Tumba ida / sprint</div><div class="stat-val" style="font-size:18px">${r.tumbaIda}°/${r.tumbaSprint}°</div><div class="stat-unit">objetivo 28° / 20°</div></div>
+      <div class="stat-card gold-c"><div class="stat-lbl">Vel/palada media</div><div class="stat-val">${r.velPalada}</div><div class="stat-unit">metros</div></div>
+    </div>
+    <div class="card mb16">
+      <div class="sec-lbl">Fases · ${r.tiempoReal}</div>
+      <div class="phase-bar">${r.fases.map(f=>`<div class="ph" style="background:${f.col};flex:${f.flex}"><span>${f.nombre}</span><span class="ph-sub">${f.t}</span></div>`).join('')}</div>
+      <div class="phase-legend">${r.fases.map(f=>`<span><span class="pl-dot" style="background:${f.col}"></span>${f.nombre}${f.cad?' · '+f.cad+' p/m':' · ciaboga'}</span>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="sec-lbl">Puntos fuertes</div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          ${r.mejoras.filter(m=>m.tipo==='pos').map(m=>`<div style="display:flex;gap:10px;font-size:13px;line-height:1.6"><span style="color:#1D8A5E;flex-shrink:0">✓</span><span><b>${m.ttl}</b> — ${m.txt}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-lbl">A mejorar</div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          ${r.mejoras.filter(m=>m.tipo==='neg'||m.tipo==='cib'||m.tipo==='inc').map(m=>`<div style="display:flex;gap:10px;font-size:13px;line-height:1.6"><span style="color:${m.tipo==='inc'?'#e8a020':'#D85A30'};flex-shrink:0">${m.tipo==='inc'?'⚠️':'✗'}</span><span><b>${m.ttl}</b> — ${m.txt}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── CADENCIA ─────────────────────────────────────────
+function renderCadencia(r) {
+  document.getElementById('panel-cadencia').innerHTML = `
+    <div class="card mb16">
+      <div class="sec-lbl">Gráfico A · Cadencia, tumba y vel/palada por fase · líneas</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:12px;color:var(--text2)">
+        <span style="display:flex;align-items:center;gap:5px"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#a0344a" stroke-width="2.5"/></svg>Cadencia</span>
+        <span style="display:flex;align-items:center;gap:5px"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#e8a020" stroke-width="2.5"/></svg>Tumba (°)</span>
+        <span style="display:flex;align-items:center;gap:5px"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#1d8a5e" stroke-width="2" stroke-dasharray="5 3"/></svg>Vel/palada</span>
+        <span style="display:flex;align-items:center;gap:5px"><svg width="14" height="8"><rect width="14" height="8" fill="#7b52a8" opacity="0.15"/></svg>Ciaboga</span>
+        ${r.incidente?'<span style="display:flex;align-items:center;gap:5px"><svg width="14" height="8"><rect width="14" height="8" fill="#e8a020" opacity="0.25"/></svg>⚠️ Incidente</span>':''}
+      </div>
+      <div class="chart-area">
+        <svg width="100%" viewBox="0 0 700 220">${buildLineChart(r)}</svg>
+      </div>
+      <p style="font-size:11px;color:var(--text3)">Estimación visual a 2 fps. ${r.incidente?'⚠️ Regata con remo roto desde el inicio — cadencia inferior a lo normal.':''}</p>
+    </div>
+    <div class="card mb16">
+      <div class="sec-lbl">Gráfico B · Comparativa por fases · barras agrupadas</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:12px;color:var(--text2)">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#a0344a;display:inline-block"></span>Cadencia</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#e8a020;display:inline-block"></span>Tumba (°)</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#1d8a5e;display:inline-block"></span>Vel/palada (m)</span>
+      </div>
+      <div class="chart-area" style="overflow-x:auto">
+        <svg width="100%" viewBox="0 0 680 220">${buildBarChart(r)}</svg>
+      </div>
+    </div>
+    <div class="stat-grid">
+      ${r.fases.map(f=>f.cad?`<div class="stat-card"><div class="stat-lbl">${f.nombre}</div><div class="stat-val" style="color:${f.col}">${f.cad}</div><div class="stat-unit">p/m · tumba ${f.tumba}°</div></div>`:`<div class="stat-card" style="background:#f3eeff;border-color:rgba(123,82,168,0.2)"><div class="stat-lbl">Ciaboga</div><div class="stat-val" style="color:#7b52a8">~${r.ciabogaDur}s</div><div class="stat-unit">paladas asimétricas</div></div>`).join('')}
+    </div>`;
+}
+
+function buildLineChart(r) {
+  const W=700,H=200,pL=58,pR=22,pT=20,pB=30;
+  const pw=W-pL-pR, ph=H-pT-pB;
+  const allF=r.fases, n=allF.length;
+  const allX=allF.map((_,i)=>pL+i*pw/(n-1));
+  const ciabIdx=allF.findIndex(f=>!f.cad);
+  const cadF=allF.filter(f=>f.cad);
+  const maxC=Math.max(...cadF.map(f=>f.cad))+2;
+  const minC=Math.min(...cadF.map(f=>f.cad))-2;
+  const yC=v=>pT+ph-(v-minC)/(maxC-minC)*ph;
+  const yT=v=>pT+ph-v/35*ph;
+  const yV=v=>pT+ph-(v-5)/3*ph;
+  const preCad=allF.slice(0,ciabIdx).filter(f=>f.cad).map(f=>`${allX[allF.indexOf(f)]},${yC(f.cad)}`);
+  const postCad=allF.slice(ciabIdx+1).filter(f=>f.cad).map(f=>`${allX[allF.indexOf(f)]},${yC(f.cad)}`);
+  const prevF=allF[ciabIdx-1], nextF=allF[ciabIdx+1];
+  let svg=`<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a0344a" stop-opacity="0.10"/><stop offset="100%" stop-color="#a0344a" stop-opacity="0"/></linearGradient></defs>`;
+  svg+=`<line x1="${pL}" y1="${pT}" x2="${W-pR}" y2="${pT}" stroke="#f5dde3" stroke-width="0.5"/>`;
+  svg+=`<line x1="${pL}" y1="${pT+ph/2}" x2="${W-pR}" y2="${pT+ph/2}" stroke="#f5dde3" stroke-width="0.5"/>`;
+  svg+=`<line x1="${pL}" y1="${pT+ph}" x2="${W-pR}" y2="${pT+ph}" stroke="#f5dde3" stroke-width="0.8"/>`;
+  if(r.incidente) svg+=`<rect x="${pL}" y="${pT}" width="60" height="${ph}" fill="#e8a020" opacity="0.08" rx="3"/>`;
+  svg+=`<rect x="${allX[ciabIdx]-12}" y="${pT}" width="24" height="${ph}" fill="#7b52a8" opacity="0.07" rx="3"/>`;
+  svg+=`<text x="${allX[ciabIdx]}" y="${pT-4}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="8" fill="#7b52a8">CIABOGA</text>`;
+  allF.forEach((f,i)=>{
+    svg+=`<text x="${allX[i]}" y="${H-pB+14}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="${f.cad?f.col:'#7b52a8'}">${f.t}</text>`;
+    svg+=`<text x="${allX[i]}" y="${H-pB+24}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="8" fill="#a08090">${f.nombre}</text>`;
+  });
+  svg+=`<text x="${pL-5}" y="${yC(maxC-2)+4}" text-anchor="end" font-family="'DM Mono',monospace" font-size="9" fill="#a0344a">${maxC-2}</text>`;
+  svg+=`<text x="${pL-5}" y="${yC(minC+2)+4}" text-anchor="end" font-family="'DM Mono',monospace" font-size="9" fill="#a0344a">${minC+2}</text>`;
+  if(preCad.length>1) svg+=`<polyline points="${preCad.join(' ')}" fill="none" stroke="#a0344a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(postCad.length>1) svg+=`<polyline points="${postCad.join(' ')}" fill="none" stroke="#a0344a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(prevF&&nextF) svg+=`<polyline points="${allX[ciabIdx-1]},${yC(prevF.cad)} ${allX[ciabIdx]},${yC(21)} ${allX[ciabIdx+1]},${yC(nextF.cad)}" fill="none" stroke="#7b52a8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const tPre=allF.slice(0,ciabIdx).filter(f=>f.tumba).map(f=>`${allX[allF.indexOf(f)]},${yT(f.tumba)}`);
+  const tPost=allF.slice(ciabIdx+1).filter(f=>f.tumba).map(f=>`${allX[allF.indexOf(f)]},${yT(f.tumba)}`);
+  if(tPre.length>1) svg+=`<polyline points="${tPre.join(' ')}" fill="none" stroke="#e8a020" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(tPost.length>1) svg+=`<polyline points="${tPost.join(' ')}" fill="none" stroke="#e8a020" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const vPre=allF.slice(0,ciabIdx).filter(f=>f.vel).map(f=>`${allX[allF.indexOf(f)]},${yV(f.vel)}`);
+  const vPost=allF.slice(ciabIdx+1).filter(f=>f.vel).map(f=>`${allX[allF.indexOf(f)]},${yV(f.vel)}`);
+  if(vPre.length>1) svg+=`<polyline points="${vPre.join(' ')}" fill="none" stroke="#1d8a5e" stroke-width="2" stroke-dasharray="6 3" stroke-linejoin="round"/>`;
+  if(vPost.length>1) svg+=`<polyline points="${vPost.join(' ')}" fill="none" stroke="#1d8a5e" stroke-width="2" stroke-dasharray="6 3" stroke-linejoin="round"/>`;
+  allF.forEach((f,i)=>{
+    if(f.cad){svg+=`<circle cx="${allX[i]}" cy="${yC(f.cad)}" r="4.5" fill="${f.col}" stroke="white" stroke-width="1.5"/>`;svg+=`<text x="${allX[i]}" y="${yC(f.cad)-8}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="10" fill="${f.col}" font-weight="600">${f.cad}</text>`;}
+    if(f.tumba){svg+=`<circle cx="${allX[i]}" cy="${yT(f.tumba)}" r="4" fill="#e8a020" stroke="white" stroke-width="1.5"/>`;svg+=`<text x="${allX[i]+12}" y="${yT(f.tumba)+4}" font-family="'DM Mono',monospace" font-size="9" fill="#e8a020" font-weight="600">${f.tumba}°</text>`;}
+    if(f.vel){svg+=`<circle cx="${allX[i]}" cy="${yV(f.vel)}" r="3.5" fill="#1d8a5e" stroke="white" stroke-width="1.5"/>`;}
+  });
+  return svg;
+}
+
+function buildBarChart(r) {
+  const phases=r.fases.filter(f=>f.cad);
+  const n=phases.length;
+  const W=680,H=200,pL=40,pB=50,pT=20;
+  const ph=H-pT-pB;
+  const groupW=Math.floor((W-pL-20)/n);
+  const bw=Math.floor(groupW/3)-4;
+  const maxC=Math.max(...phases.map(f=>f.cad));
+  let svg=`<line x1="${pL}" y1="${H-pB}" x2="${W-10}" y2="${H-pB}" stroke="#a08090" stroke-width="0.8"/>`;
+  phases.forEach((f,i)=>{
+    const gx=pL+i*groupW;
+    const hC=(f.cad/maxC)*ph, hT=(f.tumba/35)*ph, hV=(f.vel/8)*ph;
+    svg+=`<rect x="${gx+4}" y="${H-pB-hC}" width="${bw}" height="${hC}" rx="3" fill="${f.col}" opacity="0.9"/>`;
+    svg+=`<text x="${gx+4+bw/2}" y="${H-pB-hC-4}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="${f.col}" font-weight="600">${f.cad}</text>`;
+    svg+=`<rect x="${gx+bw+8}" y="${H-pB-hT}" width="${bw}" height="${hT}" rx="3" fill="#e8a020" opacity="0.85"/>`;
+    svg+=`<text x="${gx+bw+8+bw/2}" y="${H-pB-hT-4}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="#e8a020" font-weight="600">${f.tumba}°</text>`;
+    svg+=`<rect x="${gx+bw*2+12}" y="${H-pB-hV}" width="${bw}" height="${hV}" rx="3" fill="#1d8a5e" opacity="0.7"/>`;
+    svg+=`<text x="${gx+bw*2+12+bw/2}" y="${H-pB-hV-4}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="#1d8a5e" font-weight="600">${f.vel}</text>`;
+    svg+=`<text x="${gx+groupW/2-4}" y="${H-pB+14}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="${f.col}">${f.nombre}</text>`;
+    svg+=`<text x="${gx+groupW/2-4}" y="${H-pB+24}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="8" fill="#a08090">${f.t}</text>`;
+  });
+  return svg;
+}
+
+// ── CIABOGA ──────────────────────────────────────────
+function renderCiaboga(r) {
+  document.getElementById('panel-ciaboga').innerHTML = `
+    <div class="ciab-grid">
+      <div class="ciab-metric"><div class="stat-lbl">Duración ciaboga</div><div class="stat-val">~${r.ciabogaDur}s</div><div class="stat-unit">giro completo</div></div>
+      <div class="ciab-metric"><div class="stat-lbl">Reaceleración</div><div class="stat-val">~${r.reaceleracion}s</div><div class="stat-unit">hasta crucero</div></div>
+      <div class="ciab-metric"><div class="stat-lbl">Impacto total</div><div class="stat-val">~${r.ciabogaDur+r.reaceleracion}s</div><div class="stat-unit">objetivo ≤40 s</div></div>
+      ${r.incidente?`<div class="ciab-metric" style="background:#fff3cd;border-color:#ffc107"><div class="stat-lbl" style="color:#664d03">Contexto</div><div class="stat-val" style="color:#664d03;font-size:16px">6 rem.</div><div class="stat-unit" style="color:#664d03">remo roto E3</div></div>`:''}
+    </div>
+    <div class="card mb16">
+      <div class="sec-lbl">Secuencia fotograma a fotograma</div>
+      <div>${r.ciabogaSteps.map(s=>`<div class="ciab-step"><div class="ciab-time">${s.t}</div><div class="ciab-dot" style="background:${s.col}"></div><div class="ciab-text">${s.txt}</div></div>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="sec-lbl">Valoración técnica</div>
+        <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.6">
+          <div style="display:flex;gap:10px"><span style="color:#1D8A5E;flex-shrink:0">✓</span><span>Radio de giro ajustado. Benjamín conoce el punto de inicio.</span></div>
+          <div style="display:flex;gap:10px"><span style="color:#1D8A5E;flex-shrink:0">✓</span><span>Barca bien orientada post-giro. Sin correcciones adicionales.</span></div>
+          <div style="display:flex;gap:10px"><span style="color:${r.reaceleracion<=20?'#1D8A5E':'#D85A30'};flex-shrink:0">${r.reaceleracion<=20?'✓':'✗'}</span><span>Reaceleración: ${r.reaceleracion} s. ${r.reaceleracion<=20?'✅ Objetivo cumplido':'Objetivo <20 s. Principal punto de mejora.'}</span></div>
+        </div>
+      </div>
+      <div class="card" style="background:#f3eeff;border-color:rgba(123,82,168,0.2)">
+        <div class="sec-lbl" style="color:#7b52a8">Objetivos ciaboga</div>
+        <div style="font-size:13px;color:#4a3a6a;line-height:1.7">
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(123,82,168,0.15)"><span>Ciaboga</span><span style="font-family:'DM Mono',monospace">${r.ciabogaDur}s <span style="color:${r.ciabogaDur<=22?'#1d8a5e':'#b07010'}">${r.ciabogaDur<=22?'✅':'obj ≤22s'}</span></span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(123,82,168,0.15)"><span>Reaceleración</span><span style="font-family:'DM Mono',monospace">${r.reaceleracion}s <span style="color:${r.reaceleracion<=20?'#1d8a5e':'#b07010'}">${r.reaceleracion<=20?'✅':'obj ≤20s'}</span></span></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Total</span><span style="font-family:'DM Mono',monospace">${r.ciabogaDur+r.reaceleracion}s <span style="color:${r.ciabogaDur+r.reaceleracion<=42?'#1d8a5e':'#b07010'}">${r.ciabogaDur+r.reaceleracion<=42?'✅':'obj ≤42s'}</span></span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── REMERAS ──────────────────────────────────────────
+function renderRemeros(r) {
+  const phLabels=['Ida','Desarrollo','Ciaboga','Reac.','Sprint'];
+  const cards = r.alineacion.map(a => {
+    const d = r.remeros[a.id];
+    if(!d) return '';
+    const avCls={babor:'av-babor',estribor:'av-estribor',patron:'av-patron'}[a.banda];
+    const bbCls={babor:'bb-babor',estribor:'bb-estribor',patron:'bb-patron'}[a.banda];
+    const bandLabel={babor:'BABOR',estribor:'ESTRIBOR',patron:'PATRÓN'}[a.banda];
+    const incCard = d.incidente ? 'rower-card incident' : 'rower-card';
+    const badgeCls = a.incidente ? 'bb-incidente' : bbCls;
+    const badgeLbl = a.incidente ? '⚠️ INCIDENTE' : bandLabel;
+
+    const scoresH = d.scores.filter(s=>s.l).map(s=>`
+      <div class="score-row">
+        <div class="score-label">${s.l}</div>
+        <div class="score-bg"><div class="score-fill ${s.c}" style="width:${s.p}%" data-w="${s.p}"></div></div>
+        <div class="score-pct">${s.p}%</div>
+      </div>`).join('');
+
+    const chips = d.phases.map((c,i)=>`<span class="chip ${c}">${phLabels[i]}</span>`).join('');
+
+    let evolBadge='';
+    if(d.evol){
+      const eCls={up:'evol-up',down:'evol-down',same:'evol-same',new:'evol-new',inc:'evol-inc'}[d.evol.tipo];
+      const eIcon={up:'↑',down:'↓',same:'→',new:'★',inc:'⚠️'}[d.evol.tipo];
+      evolBadge=`<span class="evol-badge ${eCls}">${eIcon} ${d.evol.label}</span>`;
+    }
+
+    const incBox = d.incidente ? `<div class="incident-box"><div class="note-ttl">⚠️ Incidente de material</div><div class="note-txt">Remo roto a los ~15 s de la salida. Compite y/o deja de remar según la situación. No se evalúa el rendimiento técnico individual.</div></div>` : '';
+
+    return `<div class="${incCard}">
+      <div class="rower-header">
+        <div class="rower-avatar ${avCls}">${a.avatar}</div>
+        <div><div class="rower-name">${a.nombre}</div><div class="rower-sub">${a.pos}</div></div>
+        <span class="band-badge ${badgeCls}">${badgeLbl}</span>
+      </div>
+      <div class="rower-body">
+        ${scoresH}
+        ${evolBadge}
+        <div class="phase-chips">${chips}</div>
+        ${incBox}
+        <div class="note-box mt16"><div class="note-ttl">Observaciones</div><div class="note-txt">${d.notes}</div></div>
+        <div class="priority-box"><div class="note-ttl">→ Entrenamiento</div><div class="note-txt">${d.priority}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('panel-remeras').innerHTML = `<div class="rower-grid">${cards}</div>`;
+}
+
+// ── MEJORAS ──────────────────────────────────────────
+function renderMejoras(r) {
+  document.getElementById('panel-mejoras').innerHTML = `
+    <div class="mej-grid">
+      ${r.mejoras.map(m=>`<div class="mej-card ${m.tipo}"><div class="mej-icon">${m.icon}</div><div class="mej-ttl">${m.ttl}</div><div class="mej-txt">${m.txt}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="sec-lbl">Plan de trabajo</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;font-size:12.5px;color:var(--text2);line-height:1.8">
+        <div><b style="color:var(--rose);font-size:13px">Prioridad inmediata</b><br>
+        ${r.mejoras.filter(m=>m.tipo==='neg').map(m=>`· ${m.ttl.replace(/P\d: /,'')}`).join('<br>')}</div>
+        <div><b style="color:var(--rose);font-size:13px">Mantener</b><br>
+        ${r.mejoras.filter(m=>m.tipo==='pos').map(m=>`· ${m.ttl}`).join('<br>')}</div>
+        <div><b style="color:var(--rose);font-size:13px">Objetivo temporada</b><br>
+        · Tumba ida: ≥28°<br>· Tumba sprint: ≥20°<br>· Reaceleración: &lt;20 s<br>· Retardo marca: &lt;0.2 s</div>
+      </div>
+    </div>`;
+}
+
+// ── HISTÓRICO ─────────────────────────────────────────
+const METRICS_CFG = {
+  cadMedia:      {label:'Cadencia media',    unit:'',  color:'#a0344a', lowerBetter:false},
+  tumbaIda:      {label:'Tumba ida (°)',      unit:'°', color:'#e8a020', lowerBetter:false},
+  tumbaSprint:   {label:'Tumba sprint (°)',   unit:'°', color:'#c04060', lowerBetter:false},
+  ciabogaDur:    {label:'Ciaboga (s)',         unit:'s', color:'#7b52a8', lowerBetter:true},
+  reaceleracion: {label:'Reaceleración (s)',   unit:'s', color:'#0f7a8a', lowerBetter:true},
+  velPalada:     {label:'Vel/palada (m)',      unit:'m', color:'#1d8a5e', lowerBetter:false},
+};
+let currentMetric='cadMedia';
+
+function selectMetric(btn,metric){
+  currentMetric=metric;
+  document.querySelectorAll('.msel').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildEvolChart(metric);
+}
+
+function buildEvolChart(metric){
+  const cfg=METRICS_CFG[metric];
+  const vals=RACES.map(r=>r[metric]);
+  const maxV=Math.max(...vals),minV=Math.min(...vals);
+  const range=maxV-minV||1;
+  const W=620,H=140,pL=50,pR=20,pT=22,pB=38;
+  const pw=W-pL-pR,ph=H-pT-pB;
+  const xPos=i=>pL+(RACES.length>1?i*pw/(RACES.length-1):pw/2);
+  const yScale=v=>pT+ph-((v-minV)/range)*ph;
+  const points=RACES.map((r,i)=>`${xPos(i)},${yScale(r[metric])}`).join(' ');
+  const area=`${xPos(0)},${H-pB} ${points} ${xPos(RACES.length-1)},${H-pB}`;
+  const dots=RACES.map((r,i)=>{
+    const prev=RACES[i-1];
+    const imp=prev?(cfg.lowerBetter?r[metric]<prev[metric]:r[metric]>prev[metric]):null;
+    const dc=imp===null?cfg.color:imp?'#1d8a5e':'#d85a30';
+    const incNote=r.incidente?` ⚠️`:'';
+    return `<circle cx="${xPos(i)}" cy="${yScale(r[metric])}" r="5" fill="${dc}" stroke="white" stroke-width="1.5"/>
+            <text x="${xPos(i)}" y="${yScale(r[metric])-9}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="10" fill="${dc}" font-weight="600">${r[metric]}${cfg.unit}${incNote}</text>`;
+  }).join('');
+  const xlbls=RACES.map((r,i)=>`
+    <text x="${xPos(i)}" y="${H-pB+14}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="#a08090">Sem.${r.week}</text>
+    <text x="${xPos(i)}" y="${H-pB+25}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="8" fill="#c0a0a8">${r.nombre.split(' ').slice(2).join(' ')}</text>`).join('');
+  let note='';
+  if(RACES.length>=2){
+    const last=RACES[RACES.length-1][metric],prev=RACES[RACES.length-2][metric];
+    const diff=last-prev,better=cfg.lowerBetter?diff<0:diff>0;
+    const incWarn=RACES[RACES.length-1].incidente?' · ⚠️ regata con remo roto':'';
+    note=`${diff>0?'↑':diff<0?'↓':'→'} ${diff>0?'+':''}${diff}${cfg.unit} vs semana anterior · ${better?'✅ mejora':'⚠️ a trabajar'}${incWarn}`;
+  }
+  document.getElementById('evol-note').textContent=note;
+  document.getElementById('evol-chart').innerHTML=`
+    <svg width="100%" viewBox="0 0 ${W} ${H+5}">
+      <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${cfg.color}" stop-opacity="0.15"/>
+        <stop offset="100%" stop-color="${cfg.color}" stop-opacity="0.01"/>
+      </linearGradient></defs>
+      <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H-pB}" stroke="#f5dde3" stroke-width="0.5"/>
+      <line x1="${pL}" y1="${H-pB}" x2="${W-pR}" y2="${H-pB}" stroke="#f5dde3" stroke-width="0.8"/>
+      <polygon points="${area}" fill="url(#eg)"/>
+      <polyline points="${points}" fill="none" stroke="${cfg.color}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${dots}${xlbls}
+      <text x="${pL-5}" y="${pT+5}" text-anchor="end" font-family="'DM Mono',monospace" font-size="9" fill="#a08090">${maxV}${cfg.unit}</text>
+      <text x="${pL-5}" y="${H-pB+4}" text-anchor="end" font-family="'DM Mono',monospace" font-size="9" fill="#a08090">${minV}${cfg.unit}</text>
+    </svg>`;
+}
+
+function renderHistorico(){
+  const posIcons={1:'🥇',2:'🥈',3:'🥉'};
+  const posColors={1:'pos-1',2:'pos-2',3:'pos-3'};
+  document.getElementById('hist-list').innerHTML=RACES.map((r,i)=>{
+    const prev=RACES[i-1];
+    const trend=!prev?'—':r.cadMedia>prev.cadMedia?'↑':r.cadMedia<prev.cadMedia?'↓':'→';
+    const tCol=trend==='↑'?'color:#1D8A5E':trend==='↓'?'color:#D85A30':'color:var(--text3)';
+    const incBadge=r.incidente?'<span style="background:#fff3cd;color:#664d03;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px">⚠️ remo roto</span>':'';
+    return `<div class="week-row">
+      <div class="week-num">Sem. ${r.week}</div>
+      <div class="week-date">${r.nombre}${incBadge}</div>
+      <div class="week-pos pos-other">${r.posGeneral}.ª/${r.totalGeneral} gral</div>
+      <div class="week-cad">${r.cadMedia} p/m</div>
+      <div class="week-trend" style="${tCol}">${trend}</div>
+    </div>`;
+  }).join('');
+
+  // Comp table
+  if(RACES.length>=2){
+    const r1=RACES[0],r2=RACES[1];
+    const rows=[
+      {label:'Tiempo compensado',v1:r1.tiempoCompensado,v2:r2.tiempoCompensado,better:null},
+      {label:'Posición en serie',v1:`${r1.pos}.ª/${r1.totalSerie}`,v2:`${r2.pos}.ª/${r2.totalSerie}`,better:r2.pos<=r1.pos},
+      {label:'Cadencia media',v1:`${r1.cadMedia} p/m`,v2:`${r2.cadMedia} p/m`,better:r2.cadMedia>=r1.cadMedia},
+      {label:'Tumba ida',v1:`${r1.tumbaIda}°`,v2:`${r2.tumbaIda}°`,better:r2.tumbaIda>=r1.tumbaIda},
+      {label:'Tumba sprint',v1:`${r1.tumbaSprint}°`,v2:`${r2.tumbaSprint}°`,better:r2.tumbaSprint>=r1.tumbaSprint},
+      {label:'Ciaboga',v1:`${r1.ciabogaDur} s`,v2:`${r2.ciabogaDur} s`,better:r2.ciabogaDur<=r1.ciabogaDur},
+      {label:'Reaceleración',v1:`${r1.reaceleracion} s`,v2:`${r2.reaceleracion} s`,better:r2.reaceleracion<r1.reaceleracion},
+      {label:'Vel/palada',v1:`${r1.velPalada} m`,v2:`${r2.velPalada} m`,better:r2.velPalada>=r1.velPalada},
+    ];
+    document.getElementById('comp-table-body').innerHTML=rows.map((row,i)=>`
+      <tr style="border-bottom:1px solid var(--border);background:${i%2?'rgba(160,52,74,0.02)':'transparent'}">
+        <td style="padding:8px 10px;color:var(--text2);font-size:12px">${row.label}</td>
+        <td style="padding:8px 14px;text-align:center;font-family:'DM Mono',monospace;font-size:12px">${row.v1}</td>
+        <td style="padding:8px 14px;text-align:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:${row.better===null?'var(--text)':row.better?'#1d8a5e':'#d85a30'}">${row.v2} ${row.better===null?'':row.better?'✅':'⚠️'}</td>
+      </tr>`).join('');
+    document.getElementById('comp-note').innerHTML='<span style="color:#e8a020">⚠️</span> La Regata de Huelin se disputó con 6 remeras efectivas (remo roto de E.Patri). Las métricas no son directamente comparables.';
+  }
+
+  const last=RACES[RACES.length-1];
+  const HITOS=[
+    {label:'Tumba ida',        objetivo:'≥28°', val:`${last.tumbaIda}°`,      ok:last.tumbaIda>=28},
+    {label:'Tumba sprint',     objetivo:'≥20°', val:`${last.tumbaSprint}°`,   ok:last.tumbaSprint>=20},
+    {label:'Reaceleración',    objetivo:'≤20 s',val:`${last.reaceleracion} s`,ok:last.reaceleracion<=20},
+    {label:'Retardo marca',    objetivo:'<0.2 s',val:'~0.4 s',               ok:false},
+    {label:'Vel/palada',       objetivo:'>7.0 m',val:`${last.velPalada} m`,  ok:last.velPalada>7.0},
+  ];
+  document.getElementById('hitos-list').innerHTML=HITOS.map(h=>`
+    <div class="hito-row">
+      <div class="hito-icon">${h.ok?'✅':'🎯'}</div>
+      <div class="hito-label">${h.label}</div>
+      <div class="hito-vals">
+        <span class="${h.ok?'hito-ok':'hito-nog'}">${h.val}</span>
+        <span style="color:var(--text3);font-size:10px">obj: ${h.objetivo}</span>
+        <span class="hito-badge ${h.ok?'badge-ok':'badge-prog'}">${h.ok?'Conseguido':'En progreso'}</span>
+      </div>
+    </div>`).join('');
+
+  buildEvolChart(currentMetric);
+}
+
+// ── PANEL HISTÓRICO HTML ───────────────────────────────
+document.getElementById('panel-historico').innerHTML=`
+  <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#664d03;display:flex;gap:10px" id="comp-note">
+    Comparativa entre regatas.
+  </div>
+  <div class="card mb16">
+    <div class="sec-lbl">Comparativa directa</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="border-bottom:2px solid var(--border)">
+          <th style="padding:8px 10px;text-align:left;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;font-weight:500">MÉTRICA</th>
+          ${RACES.map(r=>`<th style="padding:8px 14px;text-align:center;font-weight:700;font-size:12px;color:var(--rose)">${r.nombre.split(' ').slice(2).join(' ')}<br><span style="font-weight:400;font-size:10px;color:var(--text3)">${r.date}</span></th>`).join('')}
+        </tr></thead>
+        <tbody id="comp-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card mb16">
+    <div class="sec-lbl">Evolución semana a semana</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+      ${Object.entries(METRICS_CFG).map(([k,v],i)=>`<button class="msel ${i===0?'active':''}" onclick="selectMetric(this,'${k}')">${v.label}</button>`).join('')}
+    </div>
+    <div class="chart-area" id="evol-chart" style="min-height:150px"></div>
+    <p style="font-size:11px;color:var(--text3);margin-top:6px" id="evol-note"></p>
+  </div>
+  <div class="card mb16">
+    <div class="sec-lbl">Clasificación general completa · Pedregalejo</div>
+    <div style="overflow-x:auto;font-size:12px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="border-bottom:1.5px solid var(--border)">
+          <th style="padding:6px 8px;text-align:left;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">POS.</th>
+          <th style="padding:6px 8px;text-align:left;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">EQUIPO</th>
+          <th style="padding:6px 8px;text-align:right;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">TIEMPO COMP.</th>
+        </tr></thead>
+        <tbody>
+          ${[
+            ['1','La Cala B','4:07.89',false],
+            ['2','La Araña B','4:08.87',false],
+            ['3','La Cala A','4:09.92',false],
+            ['4','Pedregalejo','4:11.29',false],
+            ['5','Torre del Mar A','4:13.26',false],
+            ['6','La Carihuela B','4:15.38',false],
+            ['7','Torrebermeja','4:15.70',false],
+            ['8','La Carihuela A','4:15.94',false],
+            ['9','IES El Palo','4:19.03',false],
+            ['10','Torremolinos','4:20.88',false],
+            ['11','La Araña A','4:21.82',true],
+            ['12','Torre del Mar B','4:21.86',false],
+            ['13','Remo Rincón','4:37.35',false],
+            ['14','Remo Malagueño','4:38.95',false],
+          ].map(([p,e,t,us])=>`<tr style="border-bottom:1px solid var(--border);background:${us?'var(--rose-pale)':''}">
+            <td style="padding:5px 8px;font-family:'DM Mono',monospace;font-weight:${us?700:400};color:${us?'var(--rose)':'var(--text2)'}">${p}</td>
+            <td style="padding:5px 8px;font-weight:${us?600:400};color:${us?'var(--rose)':'var(--text)'}">${e}${us?' 🚣‍♀️':''}</td>
+            <td style="padding:5px 8px;text-align:right;font-family:'DM Mono',monospace;color:${us?'var(--rose)':'var(--text2)'}">${t}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card mb16">
+    <div class="sec-lbl">Clasificación general completa · Huelin <span style="background:#fff3cd;color:#664d03;font-size:10px;padding:2px 8px;border-radius:8px;margin-left:8px">⚠️ con remo roto</span></div>
+    <div style="overflow-x:auto;font-size:12px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="border-bottom:1.5px solid var(--border)">
+          <th style="padding:6px 8px;text-align:left;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">POS.</th>
+          <th style="padding:6px 8px;text-align:left;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">EQUIPO</th>
+          <th style="padding:6px 8px;text-align:right;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">TIEMPO COMP.</th>
+        </tr></thead>
+        <tbody>
+          ${[
+            ['1','La Cala A','3:50.63',false],
+            ['2','Pedregalejo','3:58.33',false],
+            ['3','La Cala B','3:59.29',false],
+            ['4','Remo Rincón','4:01.35',false],
+            ['5','Torrebermeja','4:01.51',false],
+            ['6','La Carihuela A','4:04.81',false],
+            ['7','La Araña B','4:06.94',false],
+            ['8','Torre del Mar A','4:07.87',false],
+            ['9','La Carihuela B','4:09.03',false],
+            ['10','Torremolinos','4:10.99',false],
+            ['11','Torre del Mar B','4:18.18',false],
+            ['12','IES El Palo','4:18.71',false],
+            ['13','La Araña A','4:31.24',true],
+            ['14','Remo Malagueño','4:33.79',false],
+          ].map(([p,e,t,us])=>`<tr style="border-bottom:1px solid var(--border);background:${us?'var(--rose-pale)':''}">
+            <td style="padding:5px 8px;font-family:'DM Mono',monospace;font-weight:${us?700:400};color:${us?'var(--rose)':'var(--text2)'}">${p}</td>
+            <td style="padding:5px 8px;font-weight:${us?600:400};color:${us?'var(--rose)':'var(--text)'}">${e}${us?' 🚣‍♀️':''}</td>
+            <td style="padding:5px 8px;text-align:right;font-family:'DM Mono',monospace;color:${us?'var(--rose)':'var(--text2)'}">${t}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="hist-card">
+    <div class="sec-lbl">Registro de regatas</div>
+    <div id="hist-list"></div>
+  </div>
+  <div class="card mt16">
+    <div class="sec-lbl">Hitos · estado actual</div>
+    <div id="hitos-list"></div>
+  </div>`;
+
+// Fix panel id
+document.getElementById('panel-remeros').id='panel-remeras-wrapper';
+document.getElementById('panel-remeras-wrapper').id='panel-remeros';
+
+// ── INIT ──────────────────────────────────────────────
+function showPanel(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='remeros'){
+    setTimeout(()=>{
+      document.querySelectorAll('.score-fill').forEach(bar=>{
+        const w=bar.dataset.w;bar.style.width='0%';
+        requestAnimationFrame(()=>{bar.style.width=w+'%'});
+      });
+    },50);
+  }
+}
+
+renderSelector();
+renderAll();
+renderHistorico();
+</script>
+</body>
+</html>
