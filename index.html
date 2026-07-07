@@ -205,7 +205,7 @@ h1 span{color:var(--rose)}
       <h1>Análisis de <span>Regatas</span><br>Temporada 2026</h1>
       <div class="header-meta">
         <span>Equipo: <b>La Araña A</b></span>
-        <span>Regatas: <b>2</b></span>
+        <span>Regatas: <b>3</b></span>
         <span>Patrón: <b>Benjamín</b></span>
       </div>
     </div>
@@ -407,7 +407,42 @@ const RACES = [
       {tipo:'tip',icon:'🔧',ttl:'Material: remos de repuesto',txt:'El incidente pone de manifiesto la necesidad de tener siempre al menos un remo de repuesto accesible en competición.'},
     ],
   },
-  // ← AÑADE AQUÍ LA SEMANA 3, 4…
+  {
+    week:3, date:'6 Julio 2026', nombre:'Regata de La Cala',
+    pos:12, serie:'General', totalSerie:14, posGeneral:12, totalGeneral:14,
+    tiempoOficial:'4:47.37', tiempoCompensado:'4:47.37', handicap:6,
+    incidente:null, sinMetricas:true,
+    distancia:null, tiempoReal:'4:53',
+    cadMedia:null, cadMax:null, cadSprint:null,
+    ciabogaDur:null, reaceleracion:null,
+    tumbaIda:null, tumbaSprint:null, velPalada:null,
+    notes:'Vídeo grabado desde la popa de la propia barca (no desde tierra/costado), por lo que no permite medir con fiabilidad cadencia por fase, ángulo de tumba ni duración exacta de la ciaboga. Análisis general a partir de lo observable.',
+    faseGeneral:[
+      {t:'0:00 – 0:29', txt:'Arrancada fuerte y coordinada desde la salida. Buen ritmo de palada visible desde el primer segundo.'},
+      {t:'~0:30 – 3:30', txt:'Tramo central con ritmo sostenido y constante. Buena sincronía general de la tripulación, sin signos claros de romper el remo.'},
+      {t:'~3:30 – 4:53', txt:'Intensificación clara de la palada en el tramo final, con el patrón forzando el timón hacia la boya de meta.'},
+    ],
+    ciabogaSteps:[],
+    alineacion:[
+      {id:'monicam3',  nombre:'Mónica M.',   pos:'B1 · Pacha', banda:'babor',   avatar:'MM'},
+      {id:'mabel3',    nombre:'Mabel',       pos:'B2',         banda:'babor',   avatar:'MB'},
+      {id:'nati3',     nombre:'Nati',        pos:'B3',         banda:'babor',   avatar:'NT'},
+      {id:'marieu3',   nombre:'Mari EU',     pos:'B4 · Proa',  banda:'babor',   avatar:'ME'},
+      {id:'monicacl3', nombre:'Mónica Cl.',  pos:'E1 · Marca', banda:'estribor',avatar:'MC'},
+      {id:'silvia3',   nombre:'Silvia',      pos:'E2',         banda:'estribor',avatar:'SV'},
+      {id:'mariajesus3',nombre:'María Jesús',pos:'E3',         banda:'estribor',avatar:'MJ'},
+      {id:'benjamin3', nombre:'Benjamín',    pos:'Patrón',     banda:'patron',  avatar:'BJ'},
+    ],
+    remeros:{},
+    mejoras:[
+      {tipo:'pos',icon:'✅',ttl:'Salida fuerte',txt:'Arrancada coordinada, buen ritmo desde el primer segundo de regata.'},
+      {tipo:'pos',icon:'✅',ttl:'Ritmo sostenido',txt:'Buena sincronía visible durante todo el tramo central, sin caídas evidentes de ritmo.'},
+      {tipo:'pos',icon:'✅',ttl:'Sprint final visible',txt:'Clara intensificación de la palada en los últimos metros hacia la boya de meta.'},
+      {tipo:'inc',icon:'⚠️',ttl:'Vídeo sin datos técnicos',txt:'Grabado desde la popa; no permite medir cadencia por fase, tumba en grados ni ciaboga con fiabilidad. Para el próximo análisis fino, grabar desde tierra/costado o desde otra embarcación.'},
+      {tipo:'tip',icon:'🎥',ttl:'Recomendación de grabación',txt:'Si se quiere repetir el análisis detallado (como en Pedregalejo y Huelín), conviene un plano lateral o desde tierra que permita ver la línea de flotación y el ángulo del cuerpo de las remeras.'},
+    ],
+  },
+  // ← AÑADE AQUÍ LA SEMANA 4…
 ];
 
 // ═══════════════════════════════════════════════════
@@ -443,6 +478,10 @@ function renderAll() {
     banner.className = 'alert-banner show';
     document.getElementById('alert-text').innerHTML =
       `<b>Incidente en esta regata:</b> ${r.incidente.remera} — ${r.incidente.descripcion} Las métricas de cadencia y velocidad no son directamente comparables con regatas sin incidentes.`;
+  } else if(r.sinMetricas) {
+    banner.className = 'alert-banner show';
+    document.getElementById('alert-text').innerHTML =
+      `<b>Vídeo sin datos técnicos:</b> esta regata se grabó desde la popa de la barca, por lo que no se dispone de cadencia, tumba, vel/palada ni ciaboga medidas. Solo se muestra el resultado oficial y observaciones generales.`;
   } else {
     banner.className = 'alert-banner';
   }
@@ -456,7 +495,14 @@ function renderAll() {
 // ── RESUMEN ──────────────────────────────────────────
 function renderResumen(r) {
   const incBadge = r.incidente ? `<span style="background:#fff3cd;color:#664d03;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px">⚠️ 6 remeras</span>` : '';
-  document.getElementById('panel-resumen').innerHTML = `
+  const ndBadge = r.sinMetricas ? `<span style="background:#fff3cd;color:#664d03;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px">⚠️ sin datos técnicos</span>` : '';
+  const statGrid = r.sinMetricas ? `
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="stat-lbl">Tiempo compensado</div><div class="stat-val">${r.tiempoCompensado}</div><div class="stat-unit">${r.nombre}${ndBadge}</div></div>
+      <div class="stat-card"><div class="stat-lbl">Tiempo real (vídeo)</div><div class="stat-val">${r.tiempoReal}</div><div class="stat-unit">0:29 → 5:22 del vídeo</div></div>
+      <div class="stat-card"><div class="stat-lbl">Pos. general</div><div class="stat-val">${r.posGeneral}.ª</div><div class="stat-unit">de ${r.totalGeneral} equipos</div></div>
+      <div class="stat-card warn"><div class="stat-lbl">Cadencia / tumba / vel-palada</div><div class="stat-val" style="font-size:16px;color:#664d03">No disponible</div><div class="stat-unit" style="color:#664d03">vídeo grabado desde popa</div></div>
+    </div>` : `
     <div class="stat-grid">
       <div class="stat-card accent"><div class="stat-lbl">Tiempo compensado</div><div class="stat-val">${r.tiempoCompensado}</div><div class="stat-unit">${r.nombre}${incBadge}</div></div>
       <div class="stat-card"><div class="stat-lbl">Tiempo real</div><div class="stat-val">${r.tiempoReal}</div><div class="stat-unit">sin pre/post salida</div></div>
@@ -465,12 +511,21 @@ function renderResumen(r) {
       <div class="stat-card"><div class="stat-lbl">Cadencia media</div><div class="stat-val">${r.cadMedia}</div><div class="stat-unit">pal/min</div></div>
       <div class="stat-card"><div class="stat-lbl">Tumba ida / sprint</div><div class="stat-val" style="font-size:18px">${r.tumbaIda}°/${r.tumbaSprint}°</div><div class="stat-unit">objetivo 28° / 20°</div></div>
       <div class="stat-card gold-c"><div class="stat-lbl">Vel/palada media</div><div class="stat-val">${r.velPalada}</div><div class="stat-unit">metros</div></div>
-    </div>
+    </div>`;
+  const phaseBlock = r.sinMetricas ? `
+    <div class="card mb16">
+      <div class="sec-lbl">Fases · observación general (${r.tiempoReal})</div>
+      <div>${r.faseGeneral.map(f=>`<div class="ciab-step"><div class="ciab-time">${f.t}</div><div class="ciab-dot" style="background:#a0344a"></div><div class="ciab-text">${f.txt}</div></div>`).join('')}</div>
+      <p style="font-size:11px;color:var(--text3);margin-top:8px">Análisis cualitativo: el vídeo, grabado desde la popa de la propia barca, no permite medir cadencia por fase ni ángulo de tumba con fiabilidad.</p>
+    </div>` : `
     <div class="card mb16">
       <div class="sec-lbl">Fases · ${r.tiempoReal}</div>
       <div class="phase-bar">${r.fases.map(f=>`<div class="ph" style="background:${f.col};flex:${f.flex}"><span>${f.nombre}</span><span class="ph-sub">${f.t}</span></div>`).join('')}</div>
       <div class="phase-legend">${r.fases.map(f=>`<span><span class="pl-dot" style="background:${f.col}"></span>${f.nombre}${f.cad?' · '+f.cad+' p/m':' · ciaboga'}</span>`).join('')}</div>
-    </div>
+    </div>`;
+  document.getElementById('panel-resumen').innerHTML = `
+    ${statGrid}
+    ${phaseBlock}
     <div class="grid2">
       <div class="card">
         <div class="sec-lbl">Puntos fuertes</div>
@@ -489,6 +544,16 @@ function renderResumen(r) {
 
 // ── CADENCIA ─────────────────────────────────────────
 function renderCadencia(r) {
+  if(r.sinMetricas){
+    document.getElementById('panel-cadencia').innerHTML = `
+      <div class="card">
+        <div class="sec-lbl">⚠️ Datos de cadencia no disponibles</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">Esta regata (${r.nombre}) se grabó desde la popa de la propia barca. A esa distancia y ángulo no se puede medir con fiabilidad la cadencia por fase, el ángulo de tumba ni la velocidad por palada — mostrar cifras aquí sería inventarlas.</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-top:8px"><b>Observación general:</b> ${r.notes}</p>
+        <p style="font-size:12px;color:var(--text3);margin-top:10px">💡 Para recuperar este análisis: grabar desde tierra/costado o desde una lancha lateral, con visión del perfil de las remeras.</p>
+      </div>`;
+    return;
+  }
   document.getElementById('panel-cadencia').innerHTML = `
     <div class="card mb16">
       <div class="sec-lbl">Gráfico A · Cadencia, tumba y vel/palada por fase · líneas</div>
@@ -593,6 +658,14 @@ function buildBarChart(r) {
 
 // ── CIABOGA ──────────────────────────────────────────
 function renderCiaboga(r) {
+  if(r.sinMetricas){
+    document.getElementById('panel-ciaboga').innerHTML = `
+      <div class="card">
+        <div class="sec-lbl">⚠️ Ciaboga no identificada con fiabilidad</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">El vídeo de esta regata está grabado desde la popa y no muestra con claridad los cambios de rumbo, por lo que no se puede confirmar ni cronometrar una ciaboga. Si hubo un giro en boya, decidnos en qué minuto aproximado del vídeo ocurrió y lo añadimos.</p>
+      </div>`;
+    return;
+  }
   document.getElementById('panel-ciaboga').innerHTML = `
     <div class="ciab-grid">
       <div class="ciab-metric"><div class="stat-lbl">Duración ciaboga</div><div class="stat-val">~${r.ciabogaDur}s</div><div class="stat-unit">giro completo</div></div>
@@ -626,6 +699,30 @@ function renderCiaboga(r) {
 
 // ── REMERAS ──────────────────────────────────────────
 function renderRemeros(r) {
+  if(r.sinMetricas){
+    const cards = r.alineacion.map(a=>{
+      const avCls={babor:'av-babor',estribor:'av-estribor',patron:'av-patron'}[a.banda];
+      const bbCls={babor:'bb-babor',estribor:'bb-estribor',patron:'bb-patron'}[a.banda];
+      const bandLabel={babor:'BABOR',estribor:'ESTRIBOR',patron:'PATRÓN'}[a.banda];
+      return `<div class="rower-card">
+        <div class="rower-header">
+          <div class="rower-avatar ${avCls}">${a.avatar}</div>
+          <div><div class="rower-name">${a.nombre}</div><div class="rower-sub">${a.pos}</div></div>
+          <span class="band-badge ${bbCls}">${bandLabel}</span>
+        </div>
+        <div class="rower-body">
+          <p style="font-size:12.5px;color:var(--text3);line-height:1.6">Evaluación técnica individual no disponible — vídeo grabado desde la popa, sin distancia/ángulo suficiente para valorar técnica por remera.</p>
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('panel-remeros').innerHTML = `
+      <div class="card mb16">
+        <div class="sec-lbl">⚠️ Sin evaluación individual esta semana</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">No se puntúa la técnica individual en esta regata por la misma razón que en Cadencia/Ciaboga: el plano de cámara no lo permite. Se muestra solo la alineación.</p>
+      </div>
+      <div class="rower-grid">${cards}</div>`;
+    return;
+  }
   const phLabels=['Ida','Desarrollo','Ciaboga','Reac.','Sprint'];
   const cards = r.alineacion.map(a => {
     const d = r.remeros[a.id];
@@ -713,34 +810,36 @@ function selectMetric(btn,metric){
 
 function buildEvolChart(metric){
   const cfg=METRICS_CFG[metric];
-  const vals=RACES.map(r=>r[metric]);
+  const RACESM=RACES.filter(r=>!r.sinMetricas);
+  const vals=RACESM.map(r=>r[metric]);
   const maxV=Math.max(...vals),minV=Math.min(...vals);
   const range=maxV-minV||1;
   const W=620,H=140,pL=50,pR=20,pT=22,pB=38;
   const pw=W-pL-pR,ph=H-pT-pB;
-  const xPos=i=>pL+(RACES.length>1?i*pw/(RACES.length-1):pw/2);
+  const xPos=i=>pL+(RACESM.length>1?i*pw/(RACESM.length-1):pw/2);
   const yScale=v=>pT+ph-((v-minV)/range)*ph;
-  const points=RACES.map((r,i)=>`${xPos(i)},${yScale(r[metric])}`).join(' ');
-  const area=`${xPos(0)},${H-pB} ${points} ${xPos(RACES.length-1)},${H-pB}`;
-  const dots=RACES.map((r,i)=>{
-    const prev=RACES[i-1];
+  const points=RACESM.map((r,i)=>`${xPos(i)},${yScale(r[metric])}`).join(' ');
+  const area=`${xPos(0)},${H-pB} ${points} ${xPos(RACESM.length-1)},${H-pB}`;
+  const dots=RACESM.map((r,i)=>{
+    const prev=RACESM[i-1];
     const imp=prev?(cfg.lowerBetter?r[metric]<prev[metric]:r[metric]>prev[metric]):null;
     const dc=imp===null?cfg.color:imp?'#1d8a5e':'#d85a30';
     const incNote=r.incidente?` ⚠️`:'';
     return `<circle cx="${xPos(i)}" cy="${yScale(r[metric])}" r="5" fill="${dc}" stroke="white" stroke-width="1.5"/>
             <text x="${xPos(i)}" y="${yScale(r[metric])-9}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="10" fill="${dc}" font-weight="600">${r[metric]}${cfg.unit}${incNote}</text>`;
   }).join('');
-  const xlbls=RACES.map((r,i)=>`
+  const xlbls=RACESM.map((r,i)=>`
     <text x="${xPos(i)}" y="${H-pB+14}" text-anchor="middle" font-family="'DM Mono',monospace" font-size="9" fill="#a08090">Sem.${r.week}</text>
     <text x="${xPos(i)}" y="${H-pB+25}" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="8" fill="#c0a0a8">${r.nombre.split(' ').slice(2).join(' ')}</text>`).join('');
   let note='';
-  if(RACES.length>=2){
-    const last=RACES[RACES.length-1][metric],prev=RACES[RACES.length-2][metric];
+  if(RACESM.length>=2){
+    const last=RACESM[RACESM.length-1][metric],prev=RACESM[RACESM.length-2][metric];
     const diff=last-prev,better=cfg.lowerBetter?diff<0:diff>0;
-    const incWarn=RACES[RACES.length-1].incidente?' · ⚠️ regata con remo roto':'';
+    const incWarn=RACESM[RACESM.length-1].incidente?' · ⚠️ regata con remo roto':'';
     note=`${diff>0?'↑':diff<0?'↓':'→'} ${diff>0?'+':''}${diff}${cfg.unit} vs semana anterior · ${better?'✅ mejora':'⚠️ a trabajar'}${incWarn}`;
   }
-  document.getElementById('evol-note').textContent=note;
+  const ndNote = RACES.length>RACESM.length ? ' · (regatas sin datos técnicos excluidas de este gráfico)':'';
+  document.getElementById('evol-note').textContent=note+ndNote;
   document.getElementById('evol-chart').innerHTML=`
     <svg width="100%" viewBox="0 0 ${W} ${H+5}">
       <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
@@ -762,21 +861,26 @@ function renderHistorico(){
   const posColors={1:'pos-1',2:'pos-2',3:'pos-3'};
   document.getElementById('hist-list').innerHTML=RACES.map((r,i)=>{
     const prev=RACES[i-1];
-    const trend=!prev?'—':r.cadMedia>prev.cadMedia?'↑':r.cadMedia<prev.cadMedia?'↓':'→';
+    let trend='—';
+    if(prev && !r.sinMetricas && !prev.sinMetricas){
+      trend=r.cadMedia>prev.cadMedia?'↑':r.cadMedia<prev.cadMedia?'↓':'→';
+    }
     const tCol=trend==='↑'?'color:#1D8A5E':trend==='↓'?'color:#D85A30':'color:var(--text3)';
     const incBadge=r.incidente?'<span style="background:#fff3cd;color:#664d03;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px">⚠️ remo roto</span>':'';
+    const ndBadge=r.sinMetricas?'<span style="background:#fff3cd;color:#664d03;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px">⚠️ sin datos técnicos</span>':'';
     return `<div class="week-row">
       <div class="week-num">Sem. ${r.week}</div>
-      <div class="week-date">${r.nombre}${incBadge}</div>
+      <div class="week-date">${r.nombre}${incBadge}${ndBadge}</div>
       <div class="week-pos pos-other">${r.posGeneral}.ª/${r.totalGeneral} gral</div>
-      <div class="week-cad">${r.cadMedia} p/m</div>
+      <div class="week-cad">${r.sinMetricas?'N/D':r.cadMedia+' p/m'}</div>
       <div class="week-trend" style="${tCol}">${trend}</div>
     </div>`;
   }).join('');
 
-  // Comp table
-  if(RACES.length>=2){
-    const r1=RACES[0],r2=RACES[1];
+  // Comp table — compares the two most recent races that HAVE metrics
+  const RACESM=RACES.filter(r=>!r.sinMetricas);
+  if(RACESM.length>=2){
+    const r1=RACESM[RACESM.length-2],r2=RACESM[RACESM.length-1];
     const rows=[
       {label:'Tiempo compensado',v1:r1.tiempoCompensado,v2:r2.tiempoCompensado,better:null},
       {label:'Posición en serie',v1:`${r1.pos}.ª/${r1.totalSerie}`,v2:`${r2.pos}.ª/${r2.totalSerie}`,better:r2.pos<=r1.pos},
@@ -793,10 +897,11 @@ function renderHistorico(){
         <td style="padding:8px 14px;text-align:center;font-family:'DM Mono',monospace;font-size:12px">${row.v1}</td>
         <td style="padding:8px 14px;text-align:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:${row.better===null?'var(--text)':row.better?'#1d8a5e':'#d85a30'}">${row.v2} ${row.better===null?'':row.better?'✅':'⚠️'}</td>
       </tr>`).join('');
-    document.getElementById('comp-note').innerHTML='<span style="color:#e8a020">⚠️</span> La Regata de Huelin se disputó con 6 remeras efectivas (remo roto de E.Patri). Las métricas no son directamente comparables.';
+    document.getElementById('comp-note').innerHTML=`Comparativa entre <b>${r1.nombre}</b> y <b>${r2.nombre}</b> (últimas dos regatas con datos técnicos disponibles).`;
   }
 
-  const last=RACES[RACES.length-1];
+  const metricsRaces=RACES.filter(r=>!r.sinMetricas);
+  const last=metricsRaces[metricsRaces.length-1];
   const HITOS=[
     {label:'Tumba ida',        objetivo:'≥28°', val:`${last.tumbaIda}°`,      ok:last.tumbaIda>=28},
     {label:'Tumba sprint',     objetivo:'≥20°', val:`${last.tumbaSprint}°`,   ok:last.tumbaSprint>=20},
@@ -804,6 +909,7 @@ function renderHistorico(){
     {label:'Retardo marca',    objetivo:'<0.2 s',val:'~0.4 s',               ok:false},
     {label:'Vel/palada',       objetivo:'>7.0 m',val:`${last.velPalada} m`,  ok:last.velPalada>7.0},
   ];
+  document.getElementById('hitos-note').textContent=`Basado en ${last.nombre} (última regata con datos técnicos disponibles).`;
   document.getElementById('hitos-list').innerHTML=HITOS.map(h=>`
     <div class="hito-row">
       <div class="hito-icon">${h.ok?'✅':'🎯'}</div>
@@ -911,12 +1017,47 @@ document.getElementById('panel-historico').innerHTML=`
       </table>
     </div>
   </div>
+  <div class="card mb16">
+    <div class="sec-lbl">Clasificación general completa · La Cala</div>
+    <div style="overflow-x:auto;font-size:12px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="border-bottom:1.5px solid var(--border)">
+          <th style="padding:6px 8px;text-align:left;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">POS.</th>
+          <th style="padding:6px 8px;text-align:left;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">EQUIPO</th>
+          <th style="padding:6px 8px;text-align:right;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;font-weight:500">TIEMPO</th>
+        </tr></thead>
+        <tbody>
+          ${[
+            ['1','La Cala A','4:17.52',false],
+            ['2','La Cala B','4:22.44',false],
+            ['3','I.E.S. El Palo','4:25.32',false],
+            ['4','Remo Rincón','4:26.06',false],
+            ['5','Torrebermeja','4:28.33',false],
+            ['6','La Araña B','4:29.20',false],
+            ['7','La Carihuela B','4:33.21',false],
+            ['8','La Carihuela A','4:33.62',false],
+            ['9','Torremolinos','4:38.31',false],
+            ['10','Torre del Mar A','4:38.61',false],
+            ['11','Pedregalejo','4:39.01',false],
+            ['12','La Araña A','4:47.37',true],
+            ['13','Remo Malagueño','4:55.03',false],
+            ['14','Torre del Mar B','5:01.44',false],
+          ].map(([p,e,t,us])=>`<tr style="border-bottom:1px solid var(--border);background:${us?'var(--rose-pale)':''}">
+            <td style="padding:5px 8px;font-family:'DM Mono',monospace;font-weight:${us?700:400};color:${us?'var(--rose)':'var(--text2)'}">${p}</td>
+            <td style="padding:5px 8px;font-weight:${us?600:400};color:${us?'var(--rose)':'var(--text)'}">${e}${us?' 🚣‍♀️':''}</td>
+            <td style="padding:5px 8px;text-align:right;font-family:'DM Mono',monospace;color:${us?'var(--rose)':'var(--text2)'}">${t}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
   <div class="hist-card">
     <div class="sec-lbl">Registro de regatas</div>
     <div id="hist-list"></div>
   </div>
   <div class="card mt16">
     <div class="sec-lbl">Hitos · estado actual</div>
+    <p style="font-size:11px;color:var(--text3);margin-bottom:10px" id="hitos-note"></p>
     <div id="hitos-list"></div>
   </div>`;
 
